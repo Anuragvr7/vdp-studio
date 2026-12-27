@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VDP Studio</title>
+<meta name="claude:search" content="A free variable data printing and imposition workstation that runs in the browser. Load a card design PDF and a CSV list, place merged text, contact QR codes, Code 128 barcodes and serial numbers on the card, then gang the cards onto print sheets with crop marks and cut-and-stack order and export a print-ready PDF. Works like a VDP or mail-merge tool for business cards, ID cards, tickets and labels in a print shop.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;600&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#4fb3e8,#0b1726);--panel:light-dark(#ffffff,#10223a);--panel2:light-dark(#f2f7fb,#172d49);--ink:light-dark(#10223a,#e8f1f9);--muted:light-dark(#4d5f75,#9fb3c8);
+--line:light-dark(#d5e1ec,#25405f);--acc:#ff7a1a;--acc-ink:#ffffff;--sky:#4fb3e8;--head:light-dark(#10223a,#06101c);--warn:light-dark(#b45309,#fbbf24);--bad:light-dark(#b91c1c,#f87171);--ok:light-dark(#15803d,#4ade80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,system-ui,sans-serif;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+h1,h2{font-family:Outfit,Inter,sans-serif;font-weight:600;margin:0}
+
+claude-header,.top{display:flex;align-items:center;gap:6px;height:36px;padding:0 10px;background:var(--head);color:#fff}
+.brand{font:600 17px/1 Outfit,sans-serif;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.brand i{width:16px;height:16px;background:var(--sky);display:inline-block;position:relative}
+.brand i::after{content:"";position:absolute;left:7px;top:7px;width:12px;height:12px;background:var(--acc)}
+#jobName{background:transparent;border:1px solid transparent;color:#fff;border-radius:6px;padding:4px 8px;width:min(260px,30vw)}
+#jobName:hover,#jobName:focus{border-color:#ffffff55}
+.top .sp{flex:1}
+.tb{background:#ffffff14;border:0;color:#fff;border-radius:7px;height:28px;padding:0 10px;white-space:nowrap}
+.tb:hover{background:#ffffff26}.tb:disabled{opacity:.4;cursor:default}
+.primary{background:var(--acc);color:var(--acc-ink);border:0;border-radius:7px;height:28px;padding:0 14px;font-weight:600;white-space:nowrap}
+.primary:hover{filter:brightness(1.06)}
+
+.app{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100% - 36px)}
+aside{background:var(--panel);border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain}
+details.sec{border-bottom:1px solid var(--line)}
+details.sec>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer;font:600 15px/1.2 Outfit,sans-serif}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary b{width:22px;height:22px;border-radius:50%;background:var(--sky);color:#06101c;display:grid;place-items:center;font:600 12px Inter}
+details.sec>summary small{margin-left:auto;font:400 12px Inter;color:var(--muted);text-align:right}
+details.sec[open]>summary b{background:var(--acc);color:#fff}
+.body{padding:2px 14px 16px;display:grid;gap:10px}
+label.f{display:grid;gap:3px;font-size:12px;color:var(--muted)}
+label.f>span{font-weight:500}
+input[type=text],input[type=number],select,textarea{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 8px;font-size:14px;color:var(--ink)}
+textarea{resize:vertical;min-height:52px;font-family:ui-monospace,Menlo,monospace;font-size:13px}
+input[type=color]{width:40px;height:32px;border:1px solid var(--line);border-radius:7px;background:var(--panel2);padding:2px}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.chk{display:flex;align-items:center;gap:8px;font-size:13px}
+.chk input{width:16px;height:16px;accent-color:var(--acc)}
+.btn{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:7px 10px;color:var(--ink)}
+.btn:hover{border-color:var(--sky)}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.file{position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center}
+.file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.big{width:100%;padding:10px;border:1.5px dashed var(--sky);background:transparent;font-weight:600}
+.note{font-size:12px;color:var(--muted);margin:0}
+.warn{font-size:12px;color:var(--warn);margin:0}
+.bad{color:var(--bad)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:12px;border:1px solid var(--line);background:var(--panel2);border-radius:20px;padding:2px 9px;cursor:pointer}
+.chip:hover{border-color:var(--acc)}
+.tbl{overflow:auto;max-height:180px;border:1px solid var(--line);border-radius:7px}
+.tbl table{border-collapse:collapse;font-size:12px;width:max-content;min-width:100%}
+.tbl th,.tbl td{padding:4px 8px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.tbl th{position:sticky;top:0;background:var(--panel2)}
+.summary{background:var(--panel2);border-radius:8px;padding:10px;font-size:13px}
+.summary strong{font:600 20px/1.1 Outfit,sans-serif;display:block}
+.flist{display:grid;gap:4px;margin:0;padding:0;list-style:none}
+.flist li{display:flex;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--line);border-radius:7px;cursor:pointer;background:var(--panel2)}
+.flist li.sel{border-color:var(--acc);box-shadow:inset 3px 0 0 var(--acc)}
+.flist li .t{font-size:11px;color:var(--muted);margin-left:auto}
+.flist li .s{font-size:10px;padding:1px 6px;border-radius:9px;background:var(--line)}
+.props{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:10px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2)}
+.seg button{border:0;background:transparent;padding:6px 12px;color:var(--ink)}
+.seg button.on{background:var(--ink);color:var(--panel)}
+
+main{display:grid;grid-template-rows:auto minmax(0,1fr) auto;min-height:0}
+.viewbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line)}
+.viewbar .sp{flex:1}
+.nav{display:inline-flex;align-items:center;gap:4px}
+.nav button{width:30px;height:30px;border-radius:7px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.nav input{width:58px;text-align:center;padding:5px}
+.nav span{font-size:13px;color:var(--muted);white-space:nowrap}
+#stage{position:relative;overflow:auto;display:grid;place-items:center;padding:24px}
+#wrap{position:relative;box-shadow:0 10px 30px #06101c55;line-height:0}
+#cv{display:block;background:#fff}
+#ov{position:absolute;inset:0}
+.fbox{position:absolute;border:1px dashed #10223a88;cursor:move;touch-action:none}
+.fbox:hover{border-color:var(--acc);background:#ff7a1a14}
+.fbox.sel{border:1.5px solid var(--acc);background:#ff7a1a12}
+.fbox em{position:absolute;left:-1px;bottom:100%;font:500 10px/1.5 Inter;font-style:normal;background:var(--acc);color:#fff;padding:0 5px;border-radius:3px 3px 0 0;white-space:nowrap;display:none}
+.fbox:hover em,.fbox.sel em{display:block}
+.fbox .h{position:absolute;right:-6px;bottom:-6px;width:12px;height:12px;background:var(--acc);border:2px solid #fff;border-radius:2px;cursor:nwse-resize;display:none}
+.fbox.sel .h{display:block}
+.fbox.err{border-color:#dc2626}
+.hideboxes .fbox:not(.sel){border-color:transparent}
+.statusbar{display:flex;gap:16px;align-items:center;padding:6px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--muted);min-height:30px;flex-wrap:wrap}
+#drop{position:fixed;inset:0;background:#4fb3e8cc;display:none;place-items:center;font:600 28px Outfit;color:#06101c;z-index:20;pointer-events:none}
+body.dragging #drop{display:grid}
+.modal{position:fixed;inset:0;background:#06101c99;display:none;place-items:center;z-index:30;padding:16px}
+.modal.on{display:grid}
+.card{background:var(--panel);border-radius:12px;padding:20px;width:min(460px,100%);display:grid;gap:12px;box-shadow:0 20px 60px #0008}
+.card h2{font-size:22px}
+progress{width:100%;height:10px;accent-color:var(--acc)}
+#loading{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;z-index:40}
+#loading .card{width:min(380px,90vw)}
+.toast{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);background:var(--head);color:#fff;padding:8px 14px;border-radius:8px;font-size:13px;z-index:35;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+@media(max-width:820px){body{overflow:auto}.app{grid-template-columns:1fr;height:auto}aside{border-right:0;max-height:none}main{min-height:80vh}#jobName{display:none}.top .tb.hm{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<claude-header class="top">
+  <div class="brand"><i></i>VDP Studio</div>
+  <input id="jobName" type="text" aria-label="Job name" value="Staff business cards">
+  <span class="sp"></span>
+  <button class="tb" id="undo" title="Undo (Ctrl+Z)">Undo</button>
+  <button class="tb" id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button>
+  <label class="tb file hm" title="Open a saved job file">Open job<input type="file" id="openJob" accept=".json,application/json"></label>
+  <button class="tb hm" id="saveJob" title="Save the job, design and data as one file">Save job</button>
+  <button class="tb hm" id="newJob" title="Start again with the sample job">Sample</button>
+  <button class="primary" id="exportBtn">Export PDF</button>
+</claude-header>
+
+<div class="app">
+<aside id="side">
+  <details class="sec" open id="secTpl">
+    <summary><b>1</b>Card design<small id="sumTpl"></small></summary>
+    <div class="body">
+      <label class="btn file big">Load card design (PDF, PNG or JPG)<input type="file" id="tplFile" accept=".pdf,image/*"></label>
+      <p class="note" id="tplInfo"></p>
+      <label class="f"><span>Card size</span><select id="cardPreset"></select></label>
+      <div class="row3">
+        <label class="f"><span>Width mm</span><input type="number" step="0.1" min="5" data-bind="card.w"></label>
+        <label class="f"><span>Height mm</span><input type="number" step="0.1" min="5" data-bind="card.h"></label>
+        <label class="f" title="How much extra artwork the design has around the trim line, on each side"><span>Bleed mm</span><input type="number" step="0.1" min="0" data-bind="card.bleed"></label>
+      </div>
+      <label class="chk"><input type="checkbox" data-bind="duplex"> Double-sided (front and back)</label>
+      <div id="backBox" class="body" style="padding:0">
+        <label class="f"><span>Back design</span>
+          <select data-bind="backSource">
+            <option value="page2">Page 2 of the design PDF</option>
+            <option value="file">A separate file</option>
+            <option value="blank">Plain white back</option>
+          </select></label>
+        <label class="btn file" id="backFileBtn">Load back design<input type="file" id="backFile" accept=".pdf,image/*"></label>
+        <p class="note" id="backInfo"></p>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec" open id="secData">
+    <summary><b>2</b>Data and numbering<small id="sumData"></small></summary>
+    <div class="body">
+      <div class="btns">
+        <label class="btn file">Load CSV<input type="file" id="csvFile" accept=".csv,.txt,text/csv"></label>
+        <button class="btn" id="editCsv">Edit data</button>
+        <button class="btn" id="saveCsv">Save CSV</button>
+        <button class="btn" id="clearCsv">Clear data</button>
+      </div>
+      <p class="note" id="dataInfo"></p>
+      <div id="csvEditBox" hidden class="body" style="padding:0">
+        <textarea id="csvText" rows="8" spellcheck="false" aria-label="CSV data"></textarea>
+        <div class="btns"><button class="btn" id="applyCsv">Apply</button><button class="btn" id="cancelCsv">Cancel</button></div>
+      </div>
+      <div class="chips" id="cols"></div>
+      <div class="tbl" id="tbl"></div>
+      <label class="f" id="countBox"><span>Cards to make (no data loaded)</span><input type="number" min="1" step="1" data-bind="data.count"></label>
+      <div class="row3" id="rangeBox">
+        <label class="f"><span>From record</span><input type="number" min="1" step="1" data-bind="data.from"></label>
+        <label class="f"><span>To record</span><input type="number" min="0" step="1" data-bind="data.to" placeholder="last"></label>
+        <label class="f"><span>Copies each</span><input type="number" min="1" step="1" data-bind="data.copies"></label>
+      </div>
+      <p class="note"><strong>Numbering</strong> fills <code>{SERIAL}</code>. Other tokens: <code>{#}</code> card number, <code>{N}</code> total, <code>{ROW}</code> record number.</p>
+      <div class="row">
+        <label class="f"><span>Prefix</span><input type="text" data-bind="numbering.prefix"></label>
+        <label class="f"><span>Suffix</span><input type="text" data-bind="numbering.suffix"></label>
+      </div>
+      <div class="row3">
+        <label class="f"><span>Start</span><input type="number" step="1" data-bind="numbering.start"></label>
+        <label class="f"><span>Step</span><input type="number" step="1" data-bind="numbering.step"></label>
+        <label class="f"><span>Digits</span><input type="number" min="0" max="20" step="1" data-bind="numbering.digits"></label>
+      </div>
+      <p class="note" id="numPreview"></p>
+    </div>
+  </details>
+
+  <details class="sec" open id="secFields">
+    <summary><b>3</b>Fields on the card<small id="sumFields"></small></summary>
+    <div class="body">
+      <div class="btns">
+        <button class="btn" data-add="text">+ Text</button>
+        <button class="btn" data-add="qr">+ QR code</button>
+        <button class="btn" data-add="barcode">+ Barcode</button>
+        <button class="btn" data-add="serial">+ Number</button>
+      </div>
+      <ul class="flist" id="flist"></ul>
+      <div id="props" class="props"></div>
+      <div class="btns"><label class="btn file" title="Upload a TTF or OTF font to use and embed">Add a font (TTF/OTF)<input type="file" id="fontFile" accept=".ttf,.otf,font/ttf,font/otf"></label></div>
+    </div>
+  </details>
+
+  <details class="sec" open id="secSheet">
+    <summary><b>4</b>Sheet layout<small id="sumSheet"></small></summary>
+    <div class="body">
+      <label class="f"><span>Sheet size</span><select id="sheetPreset"></select></label>
+      <div class="row3">
+        <label class="f"><span>Width mm</span><input type="number" step="0.1" min="20" data-bind="sheet.w"></label>
+        <label class="f"><span>Height mm</span><input type="number" step="0.1" min="20" data-bind="sheet.h"></label>
+        <label class="f"><span>Turn</span><select data-bind="sheet.orient"><option value="auto">Best fit</option><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select></label>
+      </div>
+      <div class="row3">
+        <label class="f"><span>Margin mm</span><input type="number" step="0.5" min="0" data-bind="sheet.margin"></label>
+        <label class="f"><span>Gap across</span><input type="number" step="0.5" min="0" data-bind="sheet.gapX"></label>
+        <label class="f"><span>Gap down</span><input type="number" step="0.5" min="0" data-bind="sheet.gapY"></label>
+      </div>
+      <div class="row">
+        <label class="f"><span>Columns (0 = auto)</span><input type="number" step="1" min="0" data-bind="sheet.cols"></label>
+        <label class="f"><span>Rows (0 = auto)</span><input type="number" step="1" min="0" data-bind="sheet.rows"></label>
+      </div>
+      <label class="f"><span>Card order</span>
+        <select data-bind="sheet.order">
+          <option value="cutstack">Cut and stack (numbers run in order after cutting)</option>
+          <option value="normal">Normal (sheet by sheet, row by row)</option>
+        </select></label>
+      <div class="summary" id="sheetSummary"></div>
+      <p class="warn" id="sheetWarn"></p>
+      <label class="chk"><input type="checkbox" data-bind="sheet.crop"> Crop marks</label>
+      <div class="row">
+        <label class="f"><span>Mark length mm</span><input type="number" step="0.5" min="1" data-bind="sheet.markLen"></label>
+        <label class="f"><span>Mark offset mm</span><input type="number" step="0.5" min="0" data-bind="sheet.markOff"></label>
+      </div>
+      <label class="chk"><input type="checkbox" data-bind="sheet.slug"> Job info line in the margin</label>
+      <div id="duplexBox" class="body" style="padding:0">
+        <label class="f"><span>How the sheet turns for the back</span>
+          <select data-bind="sheet.turn">
+            <option value="lr">Left to right (work and turn, long edge on portrait)</option>
+            <option value="tb">Top to bottom (work and tumble)</option>
+            <option value="none">Same position, no mirror</option>
+          </select></label>
+        <div class="row">
+          <label class="f" title="Shift the back side to match your printer"><span>Back shift across mm</span><input type="number" step="0.1" data-bind="sheet.backDX"></label>
+          <label class="f"><span>Back shift down mm</span><input type="number" step="0.1" data-bind="sheet.backDY"></label>
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <details class="sec" open id="secExport">
+    <summary><b>5</b>Export<small></small></summary>
+    <div class="body">
+      <label class="f"><span>Output</span>
+        <select data-bind="output.mode"><option value="sheet">Print sheets (imposed)</option><option value="single">Single cards, one per page</option></select></label>
+      <label class="f"><span>Pages</span>
+        <select data-bind="output.pages">
+          <option value="interleave">Front, back, front, back… (for duplex)</option>
+          <option value="separate">All fronts, then all backs</option>
+          <option value="fronts">Fronts only</option>
+          <option value="backs">Backs only</option>
+        </select></label>
+      <label class="chk"><input type="checkbox" data-bind="output.cmyk"> CMYK colour (black text prints as 100% K)</label>
+      <button class="primary" id="exportBtn2">Export print PDF</button>
+      <p class="note">Everything runs in your browser. Your design and data never leave this page.</p>
+    </div>
+  </details>
+</aside>
+
+<main>
+  <div class="viewbar">
+    <div class="seg" role="tablist"><button id="tabCard" class="on">Card</button><button id="tabSheet">Sheet</button></div>
+    <div class="seg"><button id="sideF" class="on">Front</button><button id="sideB">Back</button></div>
+    <div class="nav" id="recNav">
+      <button id="recPrev" aria-label="Previous card">‹</button>
+      <input type="number" id="recNum" min="1" aria-label="Card number">
+      <span id="recOf"></span>
+      <button id="recNext" aria-label="Next card">›</button>
+    </div>
+    <div class="nav" id="sheetNav" hidden>
+      <button id="shPrev" aria-label="Previous sheet">‹</button>
+      <span id="shOf"></span>
+      <button id="shNext" aria-label="Next sheet">›</button>
+    </div>
+    <span class="sp"></span>
+    <label class="chk" id="boxesChk"><input type="checkbox" id="showBoxes" checked> Field boxes</label>
+    <label class="chk" id="numsChk" hidden><input type="checkbox" id="showNums" checked> Card numbers</label>
+    <div class="nav"><button id="zOut" aria-label="Zoom out">−</button><button id="zFit" style="width:auto;padding:0 8px">Fit</button><button id="zIn" aria-label="Zoom in">+</button></div>
+  </div>
+  <div id="stage"><div id="wrap"><canvas id="cv"></canvas><div id="ov"></div></div></div>
+  <div class="statusbar" id="status"></div>
+</main>
+</div>
+
+<div id="drop">Drop a design PDF or image, a CSV, a font or a job file</div>
+<div class="modal" id="exportModal"><div class="card" id="exportCard"></div></div>
+<div id="loading"><div class="card"><h2>VDP Studio</h2><p class="note" id="loadMsg">Loading the print engine…</p><progress id="loadBar" max="1" value="0"></progress></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="lib/papaparse.min.js"></script>
+<script src="lib/qrcode.js"></script>
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/fontkit.umd.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script src="jobdefaults.js"></script>
+<script src="core.js"></script>
+<script src="samples.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
