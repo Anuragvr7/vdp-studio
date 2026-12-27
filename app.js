@@ -579,10 +579,9 @@
       const mb = (res.bytes.length / 1048576).toFixed(1);
       modal('<h2>Your PDF is ready</h2><p>' + res.items + ' cards · ' + res.pages + ' page' + (res.pages > 1 ? 's' : '') +
         (res.sheets ? ' · ' + res.sheets + ' sheet' + (res.sheets > 1 ? 's' : '') + ' of ' + res.perSheet : '') + ' · ' + mb + ' MB · built in ' + secs + ' s</p>' + warn +
-        '<div class="btns"><button class="primary" id="savePdf">Save PDF</button><a class="btn" id="pdfLink" download="' + esc(lastPdf.name) + '">Download link</a><button class="btn" id="closeModal">Close</button></div>' +
+        '<div class="btns"><button class="primary" id="savePdf">Save PDF</button><a class="btn" id="pdfLink" hidden download="' + esc(lastPdf.name) + '">Download link</a><button class="btn" id="closeModal">Close</button></div>' +
         '<p class="note">Check the first sheet at 100% before a long print run.</p>');
       $('pdfLink').href = URL.createObjectURL(new Blob([res.bytes], { type: 'application/pdf' }));
-      $('pdfLink').hidden = !!downloads;
     } catch (e) {
       console.error(e);
       modal('<h2>The PDF could not be built</h2><p class="warn">' + esc(e.message || e) + '</p><div class="btns"><button class="btn" id="closeModal">Close</button></div>');
